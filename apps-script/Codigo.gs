@@ -6,6 +6,9 @@ const HOJA = "Respuestas";
 const ENCABEZADOS = ["Fecha", "Id", "Semana", "Nombre", "Pregunta", "Respuesta", "Correcta"];
 const HOJA_PERSONAS = "Personas";
 const ENCABEZADOS_PERSONAS = ["Nombre", "Sal", "Huella", "Sesiones"];
+const HOJA_ESTUDIO = "Estudio";
+const ENCABEZADOS_ESTUDIO = ["Nombre", "Fecha de la lección", "Día de la lección", "Fecha en que estudió", "Día en que estudió",
+  "Estudió", "Anotado"];
 const VUELTAS = 300;
 const MAX_FALLOS = 5;
 const BLOQUEO_SEGUNDOS = 600;
@@ -15,7 +18,7 @@ const DIA = 24 * 60 * 60 * 1000;
 function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
-    const acciones = { crear: crear, entrar: entrar, responder: responder, avance: avance, salir: salir };
+    const acciones = { crear: crear, entrar: entrar, responder: responder, estudiar: estudiar, avance: avance, salir: salir };
     if (!Object.prototype.hasOwnProperty.call(acciones, d.accion)) return contestar(fallo("datos"));
     return contestar(acciones[d.accion](d));
   } catch (error) {
@@ -85,10 +88,53 @@ function responder(d) {
   });
 }
 
+// Cada uno marca el día de la lección que estudió ("dia") y se guarda la fecha real en que lo
+// marcó ("real"). Hay una sola fila por persona y día de la lección.
+function estudiar(d) {
+  const dia = limpiar(d.dia, 10);
+  const real = limpiar(d.real, 10);
+  return conCandado(() => {
+    const persona = personaDeToken(d.token);
+    if (!persona) return fallo("sesion");
+    if (typeof d.marcado !== "boolean" || !fechaCercana(dia, 8) || (d.marcado && !fechaCercana(real, 1))) return fallo("datos");
+    const hoja = obtenerHoja(HOJA_ESTUDIO, ENCABEZADOS_ESTUDIO);
+    const buscada = normalizar(persona.nombre);
+    const i = leerFilas(HOJA_ESTUDIO, ENCABEZADOS_ESTUDIO)
+      .findIndex((f) => normalizar(limpiarNombre(String(f[0]))) === buscada && diaDe(f[1]) === dia);
+    if (i < 0 && !d.marcado) return { ok: true };
+    const fila = [texto(persona.nombre), texto(dia), nombreDia(dia), d.marcado ? texto(real) : "",
+      d.marcado ? nombreDia(real) : "", d.marcado ? "Sí" : "No", new Date()];
+    if (i >= 0) hoja.getRange(i + 2, 1, 1, fila.length).setValues([fila]);
+    else hoja.appendRow(fila);
+    return { ok: true };
+  });
+}
+
+// Fecha real del calendario, hasta 21 días atrás (por lo marcado sin internet) y "adelante" días después.
+function fechaCercana(dia, adelante) {
+  const t = /^\d{4}-\d{2}-\d{2}$/.test(dia) ? Date.parse(dia + "T00:00:00Z") : NaN;
+  return t <= Date.now() + adelante * DIA && t > Date.now() - 21 * DIA && new Date(t).toISOString().slice(0, 10) === dia;
+}
+
+function nombreDia(dia) {
+  return ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"][new Date(dia + "T00:00:00Z").getUTCDay()];
+}
+
+function diaDe(valor) {
+  return valor instanceof Date ? Utilities.formatDate(valor, Session.getScriptTimeZone(), "yyyy-MM-dd") : String(valor);
+}
+
+function estudioDe(nombre) {
+  const buscada = normalizar(nombre);
+  return leerFilas(HOJA_ESTUDIO, ENCABEZADOS_ESTUDIO)
+    .filter((f) => normalizar(limpiarNombre(String(f[0]))) === buscada && f[5] === "Sí")
+    .map((f) => ({ dia: diaDe(f[1]), real: diaDe(f[3]) }));
+}
+
 function avance(d) {
   const persona = personaDeToken(d.token);
   if (!persona) return fallo("sesion");
-  return { ok: true, nombre: persona.nombre, avance: respuestasDe(persona.nombre) };
+  return { ok: true, nombre: persona.nombre, avance: respuestasDe(persona.nombre), estudio: estudioDe(persona.nombre) };
 }
 
 function salir(d) {
@@ -119,7 +165,10 @@ function abrirSesion(persona, recordar) {
   const sesiones = persona.sesiones.filter((s) => s.vence > Date.now());
   sesiones.push({ h: resumen(token), vence: Date.now() + (recordar === true ? 180 : 1) * DIA });
   guardarSesiones(persona, sesiones.slice(-MAX_SESIONES));
-  return { ok: true, token: token, nombre: persona.nombre, avance: respuestasDe(persona.nombre) };
+  return {
+    ok: true, token: token, nombre: persona.nombre,
+    avance: respuestasDe(persona.nombre), estudio: estudioDe(persona.nombre)
+  };
 }
 
 function guardarSesiones(persona, sesiones) {
