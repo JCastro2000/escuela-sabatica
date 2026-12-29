@@ -20,10 +20,12 @@ Conviene poner como máximo siete pares por parte para que quepan en un celular.
 - `conectar`: unir símbolos con significados. Ejemplo: `semanas/2027-t1-01.js`.
 - `ordenar`: poner frases en orden. Ejemplo: `semanas/2027-t1-01-orden.js`.
 - `equipos`: pistas para proyectar, con marcador. Ejemplo: `semanas/2027-t1-01-equipos.js`.
-- `preguntas`: preguntas para responder en la semana, de alternativas o abiertas. Cada persona
-  escribe su nombre o apodo y sus respuestas quedan en su dispositivo y, si conectas una planilla,
-  también te llegan. Ejemplo: `semanas/2027-t1-02-preguntas.js`. En cada archivo nuevo cambia
-  `semana`, que identifica las respuestas.
+- `preguntas`: preguntas para responder en la semana, de alternativas o abiertas. Sin planilla
+  conectada, cada persona escribe su nombre o apodo y las respuestas quedan solo en su dispositivo.
+  Con planilla, entra con nombre y contraseña, sus respuestas te llegan y puede verlas en otro
+  teléfono. Ejemplo: `semanas/2027-t1-02-preguntas.js`. En cada archivo nuevo cambia `semana`,
+  que identifica las respuestas, y empieza cada semana con las preguntas en el orden definitivo:
+  la planilla las distingue por su número.
 
 ## Conectar la planilla de respuestas
 
@@ -34,14 +36,27 @@ Conviene poner como máximo siete pares por parte para que quepan en un celular.
    **Ejecutar como: Yo** y **Quién tiene acceso: Cualquier persona**. Autoriza el script cuando lo pida.
 4. Copia la URL que termina en `/exec` y pégala en `js/config.js`:
    `window.CONFIG = { urlRespuestas: "https://script.google.com/macros/s/.../exec" };`
-5. Publica el cambio y responde una pregunta de prueba. Debe aparecer una fila en la hoja `Respuestas`.
+5. Publica el cambio, entra con **Es mi primera vez** y responde una pregunta de prueba. Deben
+   aparecer una fila en la hoja `Personas` y otra en `Respuestas`.
 
 Si después cambias el script, usa **Implementar → Administrar implementaciones → Editar →
 Nueva versión** para conservar la misma URL.
 
-La URL queda visible en el sitio, así que cualquiera que la conozca puede enviar filas, pero no leerlas.
-Los nombres no se verifican. Las respuestas dadas antes de conectar la planilla se envían cuando
-esa persona vuelve a abrir una actividad.
+### Nombres y contraseñas
+
+- No se guardan contraseñas: en `Personas` hay una sal y una huella de cada una, y la huella de las
+  sesiones abiertas. No edites esas columnas.
+- Los nombres se comparan sin mayúsculas ni tildes: "María" y "maria" son la misma persona.
+- Tras 5 intentos fallidos, ese nombre queda bloqueado 10 minutos.
+- Con "Recordarme en este teléfono" la sesión dura 180 días; sin eso, 1 día como máximo.
+- **Contraseña olvidada:** borra la fila completa de esa persona en `Personas` (no la de
+  `Respuestas`). Ella vuelve a **Es mi primera vez** con el mismo nombre y recupera sus respuestas.
+  Hazlo cuando esté lista para crearla: mientras tanto, cualquiera podría registrar ese nombre.
+- Si cambias un nombre en una hoja, cámbialo igual en la otra.
+
+La URL queda visible en el sitio, así que cualquiera que la conozca puede crear un nombre nuevo y
+enviar respuestas, pero no leer las de otras personas. Las respuestas dadas antes de conectar la
+planilla se envían cuando alguien entra con ese mismo nombre en ese teléfono.
 
 ## Versículos
 

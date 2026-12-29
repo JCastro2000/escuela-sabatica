@@ -123,6 +123,9 @@ blockquote { margin: 0 0 1.25rem; font-size: 1.15rem; }
 .abierta p { margin: .25rem 0 .75rem; }
 .escrita { padding: .8rem 1rem; background: #fff; border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .resultado:focus { outline: none; }
+.nombres .casilla { display: flex; align-items: center; gap: .6rem; min-height: 48px; }
+.nombres .casilla input { flex: none; width: 24px; height: 24px; min-height: 0; accent-color: var(--tinta); }
+.nombres p { margin: 0; }
 
 /* Por equipos: pensado para proyectar */
 .nombres { display: grid; gap: .6rem; max-width: 26rem; margin: 1rem 0; }
