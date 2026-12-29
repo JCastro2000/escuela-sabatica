@@ -2,7 +2,7 @@
 window.actividadPreguntas = (raiz, datos) => {
   const { crear, boton, leer } = window.Util;
   const { url, cargar, guardar, memoria, claveAvance, nuevoId, leerSesion, pedir, vencer, unir, enviar, al,
-    formulario, salir, vencida } = window.Ingreso;
+    formulario, salir, vencida, registrar } = window.Ingreso;
   const total = datos.preguntas.length;
   raiz.append(crear("p", "leccion", datos.leccion), crear("h1", "", datos.titulo), crear("p", "bajada", datos.instrucciones));
   if (!url()) raiz.append(crear("p", "privacidad", "Por ahora tu nombre y tus respuestas se guardan solo en este dispositivo."));
@@ -50,11 +50,10 @@ window.actividadPreguntas = (raiz, datos) => {
       const id = nuevoId();
       avance[i] = { id, respuesta };
       guardar(claveActual(), avance);
-      guardar("es.cola", [...cargar("es.cola", []), {
-        id, nombre: url() ? sesion.nombre : nombre, persona: url() ? sesion.persona : undefined, semana: datos.semana,
-        pregunta: `${i + 1}. ${datos.preguntas[i].pregunta}`,
-        respuesta, correcta
-      }]);
+      const envio = { id, semana: datos.semana, pregunta: `${i + 1}. ${datos.preguntas[i].pregunta}`, respuesta, correcta };
+      if (url()) registrar(envio);
+      else guardar("es.cola", [...cargar("es.cola", []), { ...envio, nombre, fecha: Date.now() }]);
+
     }
     mostrar();
     document.getElementById(`resultado-${i}`).focus();

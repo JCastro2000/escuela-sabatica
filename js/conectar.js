@@ -194,6 +194,7 @@ window.actividadConectar = (raiz, datos) => {
       }
       aviso.textContent = `¡Muy bien! Las ${total} son correctas.`;
       const ultima = indice === datos.partes.length - 1;
+      if (ultima) datos.alCompletar?.();
       const seguir = boton(ultima ? "Ver el repaso" : `Seguir con ${datos.partes[indice + 1].titulo}`,
         () => (ultima ? mostrarRepaso() : mostrarParte(indice + 1)));
       acciones.replaceChildren(seguir);

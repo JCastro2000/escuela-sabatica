@@ -25,6 +25,16 @@
     document.title = datos.titulo;
     const zona = document.createElement("div");
     raiz.append(zona);
+    datos.alCompletar = () => {
+      if (!window.Ingreso.completar(semana, datos.titulo) || raiz.querySelector(".anotada")) return;
+      const p = document.createElement("p");
+      p.className = "anotada";
+      const a = document.createElement("a");
+      a.href = "perfil.html";
+      a.textContent = "Ver mi perfil";
+      p.append("Actividad anotada en tu perfil. ", a);
+      raiz.append(p);
+    };
     window.Ingreso.exigir(zona, () => TIPOS[datos.tipo](zona, datos));
   };
   document.head.append(script);

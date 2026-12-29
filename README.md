@@ -27,9 +27,19 @@ Conviene poner como máximo siete pares por parte para que quepan en un celular.
   que identifica las respuestas, y empieza cada semana con las preguntas en el orden definitivo:
   la planilla las distingue por su número.
 
+## Perfil, racha e insignias
+
+`perfil.html` muestra a cada persona sus datos, calculados en `js/logros.js` con las fechas de la
+planilla. Cada semana va desde el sábado en que empieza la lección hasta el viernes antes de la clase.
+
+- La racha cuenta semanas seguidas con actividades en 2 días distintos o más. La semana en curso no
+  la corta, y las semanas sin actividades no cuentan.
+- En `semanas/indice.js`, marca los juegos grupales con `enClase: true`, y en las preguntas indica
+  `semana` y `preguntas` (cuántas son). Si no, la semana no se podrá completar.
+
 ## Publicar cambios en el código
 
-Si cambias algo de `js/` o `css/`, sube el número de `?v=3` en `index.html` y `actividad.html` para
+Si cambias algo de `js/` o `css/`, sube el número de `?v=4` en `index.html`, `actividad.html` y `perfil.html` para
 que los teléfonos no usen la versión anterior.
 
 ## Conectar la planilla de respuestas

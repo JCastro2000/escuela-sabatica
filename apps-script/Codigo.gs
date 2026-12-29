@@ -74,11 +74,12 @@ function responder(d) {
     if (!persona) return fallo("sesion");
     if (!/^[a-z0-9-]{8,64}$/i.test(id) || !/^[a-z0-9-]+$/i.test(semana) || !pregunta || !respuesta) return fallo("datos");
     if (filasDeRespuestas().some((f) => String(f[1]) === id)) return { ok: true };
-    // Cuenta la primera respuesta de cada persona a cada pregunta.
+    // Cuenta la primera respuesta de cada persona a cada pregunta. Los juegos completados
+    // llegan sin número (0) y también se anotan una sola vez.
     const numero = numeroDe(pregunta);
-    const previa = numero && respuestasDe(persona.nombre).find((r) => r.semana === semana && r.numero === numero);
+    const previa = respuestasDe(persona.nombre).find((r) => r.semana === semana && r.numero === numero);
     if (previa) return { ok: true, previa: previa };
-    obtenerHoja(HOJA, ENCABEZADOS).appendRow([new Date(), texto(id), texto(semana), texto(persona.nombre),
+    obtenerHoja(HOJA, ENCABEZADOS).appendRow([fechaDe(d.fecha), texto(id), texto(semana), texto(persona.nombre),
       texto(pregunta), texto(respuesta), correcta]);
     return { ok: true };
   });
@@ -152,11 +153,20 @@ function respuestasDe(nombre) {
   const buscada = normalizar(nombre);
   return filasDeRespuestas()
     .filter((f) => normalizar(limpiarNombre(String(f[3]))) === buscada)
-    .map((f) => ({ id: String(f[1]), semana: String(f[2]), numero: numeroDe(String(f[4])), respuesta: String(f[5]) }));
+    .map((f) => ({
+      id: String(f[1]), semana: String(f[2]), numero: numeroDe(String(f[4])), respuesta: String(f[5]),
+      fecha: f[0] instanceof Date ? f[0].getTime() : 0, correcta: String(f[6])
+    }));
 }
 
 function numeroDe(pregunta) {
   return Number((/^(\d+)\./.exec(pregunta) || [])[1]) || 0;
+}
+
+// Respeta la hora en que se respondió sin internet, hasta 7 días atrás.
+function fechaDe(valor) {
+  const ahora = Date.now();
+  return typeof valor === "number" && valor <= ahora && valor > ahora - 7 * DIA ? new Date(valor) : new Date(ahora);
 }
 
 function claveValida(clave) {

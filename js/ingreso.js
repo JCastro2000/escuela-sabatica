@@ -23,7 +23,7 @@ window.Ingreso = (() => {
     .replace(/^[' ]+/, "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u0302\u0308]/g, "").normalize("NFC");
   const claveAvance = (semana, persona) => `es.avance:${semana}:${persona}`;
   const personaDe = (item) => item.persona || normalizar(item.nombre);
-  const numeroDe = (item) => Number.parseInt(item.pregunta, 10);
+  const numeroDe = (item) => Number.parseInt(item.pregunta, 10) || 0; // 0: juego completado
 
   // La sesión guarda solo el token y el nombre, nunca la contraseña.
   // Con "Recordarme" va a localStorage; sin eso, a sessionStorage.
@@ -82,6 +82,38 @@ window.Ingreso = (() => {
     al.vencer();
   }
 
+  // Historia para el perfil: qué se hizo y cuándo, una entrada por pregunta o juego.
+  const claveHistoria = (persona) => `es.historia:${persona}`;
+  const historia = (persona) => cargar(claveHistoria(persona), []);
+  function anotarHistoria(persona, entradas, reemplazar) {
+    const mapa = new Map(historia(persona).map((h) => [`${h.semana}:${h.numero}`, h]));
+    entradas.forEach(({ semana, numero, fecha, correcta }) => {
+      const clave = `${semana}:${numero}`;
+      if (fecha && (reemplazar || !mapa.has(clave))) mapa.set(clave, { semana, numero, fecha, correcta });
+    });
+    guardar(claveHistoria(persona), [...mapa.values()]);
+  }
+
+  // Deja algo en la cola de envío y en la historia de quien tiene la sesión abierta.
+  function registrar({ id = nuevoId(), semana, pregunta, respuesta, correcta = null }) {
+    const sesion = leerSesion();
+    const item = { id, semana, pregunta, respuesta, correcta, fecha: Date.now(), nombre: sesion.nombre, persona: sesion.persona };
+    guardar("es.cola", [...cargar("es.cola", []), item]);
+    anotarHistoria(sesion.persona, [{ ...item, numero: numeroDe(item),
+      correcta: correcta === true ? "Sí" : correcta === false ? "No" : "" }], false);
+  }
+
+  // Anota un juego terminado. Devuelve false si no hay sesión.
+  function completar(actividad, titulo) {
+    const sesion = leerSesion();
+    if (!url() || !sesion) return false;
+    if (!historia(sesion.persona).some((h) => h.semana === actividad && !h.numero)) {
+      registrar({ semana: actividad, pregunta: "Actividad completada", respuesta: titulo });
+      enviar();
+    }
+    return true;
+  }
+
   // Une lo que hay en la planilla con lo del dispositivo. La primera respuesta manda,
   // y la que ya está en la planilla es la primera. Devuelve true si cambió algo.
   function unir(persona, filas) {
@@ -97,9 +129,10 @@ window.Ingreso = (() => {
     const vistas = new Set();
     filas.forEach((f) => {
       const pregunta = `${f.semana}:${f.numero}`;
-      if (!f.numero || vistas.has(pregunta)) return;
+      if (vistas.has(pregunta)) return;
       vistas.add(pregunta);
-      anotar(f.semana, f.numero - 1, f.id, f.respuesta, true);
+      anotarHistoria(persona, [f], true);
+      if (f.numero) anotar(f.semana, f.numero - 1, f.id, f.respuesta, true);
     });
     const enviados = new Set(cargar("es.enviados", []));
     filas.forEach((f) => enviados.add(f.id));
@@ -107,7 +140,7 @@ window.Ingreso = (() => {
     const cola = cargar("es.cola", []).filter((r) =>
       personaDe(r) !== persona || !vistas.has(`${r.semana}:${numeroDe(r)}`));
     guardar("es.cola", cola);
-    cola.filter((r) => personaDe(r) === persona)
+    cola.filter((r) => personaDe(r) === persona && numeroDe(r))
       .forEach((r) => anotar(r.semana, numeroDe(r) - 1, r.id, r.respuesta, false));
     return cambio;
   }
@@ -124,8 +157,8 @@ window.Ingreso = (() => {
       while (leerSesion()?.token === sesion.token &&
         (item = cargar("es.cola", []).find((r) => personaDe(r) === sesion.persona && !probadas.has(r.id)))) {
         probadas.add(item.id);
-        const { id, semana, pregunta, respuesta, correcta } = item;
-        const res = await pedir({ accion: "responder", token: sesion.token, id, semana, pregunta, respuesta, correcta });
+        const { id, semana, pregunta, respuesta, correcta, fecha } = item;
+        const res = await pedir({ accion: "responder", token: sesion.token, id, semana, pregunta, respuesta, correcta, fecha });
         if (res.error === "sesion") { vencer(sesion); break; }
         if (res.ok !== true) continue;
         if (leerSesion()?.token !== sesion.token) break;
@@ -242,7 +275,8 @@ window.Ingreso = (() => {
     vencida = "";
     guardar("es.cola", cargar("es.cola", []).filter((r) => personaDe(r) !== actual.persona));
     const borrar = new Set();
-    const esSuya = (k) => k.startsWith("es.avance:") && normalizar(k.slice(k.indexOf(":", 10) + 1)) === actual.persona;
+    const esSuya = (k) => k === claveHistoria(actual.persona) ||
+      (k.startsWith("es.avance:") && normalizar(k.slice(k.indexOf(":", 10) + 1)) === actual.persona);
     try { Object.keys(localStorage).filter(esSuya).forEach((k) => borrar.add(k)); } catch { /* sin acceso */ }
     [...memoria.keys()].filter(esSuya).forEach((k) => borrar.add(k));
     borrar.forEach((k) => {
@@ -278,10 +312,14 @@ window.Ingreso = (() => {
     const barra = crear("div", "saludo");
     const texto = crear("span", "", "Hola, ");
     texto.append(crear("strong", "", sesion.nombre));
-    barra.append(texto, boton("Salir", salir, "boton claro"));
+    const perfil = crear("a", "boton claro", "Mi perfil");
+    perfil.href = "perfil.html";
+    const acciones = crear("span", "acciones");
+    acciones.append(perfil, boton("Salir", salir, "boton claro"));
+    barra.append(texto, acciones);
     return barra;
   }
 
   return { url, cargar, guardar, memoria, claveAvance, nuevoId, leerSesion, pedir, vencer, unir, enviar, al,
-    formulario, salir, exigir, saludo, vencida: () => vencida };
+    formulario, salir, exigir, saludo, historia, registrar, completar, vencida: () => vencida };
 })();

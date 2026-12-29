@@ -103,6 +103,7 @@ window.actividadOrdenar = (raiz, datos) => {
         return;
       }
       terminado = true;
+      datos.alCompletar?.();
       numerar();
       aviso.textContent = "¡Muy bien! Ese es el orden del texto.";
       const preguntas = crear("ol", "preguntas");
