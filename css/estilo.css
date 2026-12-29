@@ -1,0 +1,151 @@
+/* Los cinco metales de la estatua de Daniel 2 forman la franja superior. */
+:root {
+  color-scheme: light;
+  --tinta: #0b2f2a;
+  --suave: #4a635f;
+  --fondo: #eef3f1;
+  --ficha: #ffffff;
+  --borde: #b7c8c3;
+  --oro: #d9a520;
+  --bien: #1b7a4b;
+  --mal: #b3301f;
+  font-family: "Alegreya Sans", "Gill Sans", "Gill Sans MT", Candara, "Trebuchet MS", "Noto Sans", sans-serif;
+  font-size: 112.5%;
+  line-height: 1.45;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fondo); color: var(--tinta); }
+.metales { display: flex; height: 12px; }
+.metales i { flex: 1; }
+.metales i:nth-child(1) { background: #d9a520; }
+.metales i:nth-child(2) { background: #b9c1c6; }
+.metales i:nth-child(3) { background: #a8662c; }
+.metales i:nth-child(4) { background: #4b5257; }
+.metales i:nth-child(5) { background: #b9745a; }
+
+.hoja { max-width: 900px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+h1 { font-size: clamp(1.7rem, 5vw, 2.6rem); line-height: 1.1; margin: 0 0 .5rem; text-wrap: balance; }
+h2 { font-size: 1.35rem; margin: 1.25rem 0 .75rem; }
+h3 { font-size: 1.15rem; margin: 1.5rem 0 .5rem; }
+h2:focus { outline: none; }
+.bajada { margin: 0; max-width: 60ch; color: var(--suave); }
+.leccion { margin: 1rem 0 .25rem; color: var(--suave); }
+a { color: inherit; }
+.volver { display: inline-block; padding: .35rem 0; }
+:focus-visible { outline: 3px solid var(--oro); outline-offset: 2px; }
+
+/* Portada */
+.semanas { list-style: none; margin: 1.5rem 0 0; padding: 0; border-top: 1px solid var(--borde); }
+.semana { display: flex; align-items: center; gap: 1rem; padding: .8rem .25rem; border-bottom: 1px solid var(--borde); color: var(--suave); text-decoration: none; }
+.semana .numero { width: 2ch; text-align: right; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+.semana .cuerpo { flex: 1; min-width: 0; }
+.semana strong { display: block; font-weight: 500; line-height: 1.25; }
+.semana.lista { align-items: flex-start; color: var(--tinta); }
+.lista strong { font-weight: 700; }
+.enlaces { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+.enlaces a { display: inline-flex; align-items: center; min-height: 44px; padding: .3rem 1rem; background: var(--tinta); color: #fff; border-radius: 8px; font-weight: 700; line-height: 1.2; text-decoration: none; }
+.enlaces a:hover { background: #17645a; }
+
+/* Tablero */
+.tablero { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2.5rem, 12vw, 9rem); }
+.tablero svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 1; }
+.tablero line { stroke: var(--tinta); stroke-width: 4; stroke-linecap: round; }
+.tablero line.bien { stroke: var(--bien); }
+.tablero line.mal { stroke: var(--mal); stroke-dasharray: 9 8; }
+.tablero line.suelta { stroke: var(--oro); }
+.columna { display: flex; flex-direction: column; gap: .55rem; min-width: 0; }
+.ficha { position: relative; flex: 1; display: flex; flex-direction: column; background: var(--ficha); border: 2px solid var(--borde); border-radius: 8px; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.simbolos .ficha { touch-action: none; }
+.significados .ficha { touch-action: pan-y; }
+.cara { flex: 1; display: flex; align-items: center; gap: .5rem; width: 100%; min-height: 48px; padding: .4rem .7rem; background: none; border: 0; border-radius: 6px; color: inherit; font: inherit; line-height: 1.2; text-align: left; cursor: inherit; touch-action: inherit; }
+.simbolos .nombre { font-weight: 700; }
+.significados .cara { padding-left: 1rem; }
+.nombre { min-width: 0; overflow-wrap: break-word; }
+.icono { font-size: 1.5rem; line-height: 1; }
+.punto { position: absolute; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; background: var(--fondo); border: 3px solid var(--tinta); z-index: 2; }
+.simbolos .punto { right: -9px; }
+.significados .punto { left: -9px; }
+.unida .punto { background: var(--tinta); }
+.ficha.elegida, .ficha.encima { border-color: var(--oro); background: #fff8e2; }
+.ficha.bien { border-color: var(--bien); cursor: default; }
+.ficha.mal { border-color: var(--mal); }
+.bien .punto { border-color: var(--bien); background: var(--bien); }
+.mal .punto { border-color: var(--mal); background: var(--mal); }
+.bien .nombre::after { content: " ✓"; color: var(--bien); font-weight: 700; }
+.mal .nombre::after { content: " ✗"; color: var(--mal); font-weight: 700; }
+.cita { align-self: flex-start; min-height: 36px; padding: .2rem .7rem; background: none; border: 0; color: #17645a; font: inherit; font-size: .9rem; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+.aviso { min-height: 1.5em; margin: 1rem 0 .75rem; font-weight: 700; }
+.boton { min-height: 48px; padding: .5rem 1.4rem; background: var(--tinta); color: #fff; border: 0; border-radius: 8px; font: inherit; font-weight: 700; cursor: pointer; }
+.boton:hover { background: #17645a; }
+.boton:disabled { background: #d3deda; color: #56706b; cursor: not-allowed; }
+
+/* Lector de versículos y repaso */
+dialog { width: min(34rem, calc(100vw - 2rem)); padding: 1.25rem 1.5rem 1.5rem; border: 0; border-top: 8px solid var(--oro); border-radius: 8px; color: inherit; }
+dialog::backdrop { background: rgb(11 47 42 / .6); }
+dialog h2 { margin: 0 0 .5rem; }
+blockquote { margin: 0 0 1.25rem; font-size: 1.15rem; }
+.repaso { margin: 0; }
+.repaso dt { font-weight: 700; padding-top: .7rem; border-top: 1px solid var(--borde); }
+.repaso dd { margin: 0 0 .7rem; }
+.repaso dd strong { font-weight: 500; }
+.repaso .cita { display: block; padding-inline: 0; }
+.repaso dd p { margin: 0; color: var(--suave); }
+.preguntas { padding-left: 1.3rem; }
+.preguntas li { margin-bottom: .5rem; }
+.fuente { color: var(--suave); font-size: .9rem; }
+
+/* Ordenar */
+.orden { list-style: none; margin: 1rem 0 0; padding: 0; display: flex; flex-direction: column; gap: .5rem; }
+.orden li { display: flex; align-items: center; gap: .6rem; min-height: 60px; padding: 0 .5rem 0 0; background: var(--ficha); border: 2px solid var(--borde); border-radius: 8px; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.orden .texto { flex: 1; min-width: 0; padding: .4rem 0; line-height: 1.25; }
+.orden .puesto { align-self: stretch; display: grid; place-items: center; width: 48px; flex: none; touch-action: none; background: var(--fondo); border-radius: 6px 0 0 6px; font-weight: 700; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.orden li.moviendo { border-color: var(--oro); background: #fff8e2; cursor: grabbing; }
+.orden li.bien { border-color: var(--bien); }
+.orden li.mal { border-color: var(--mal); }
+.orden .marca { font-weight: 700; }
+.orden .bien .marca { color: var(--bien); }
+.orden .mal .marca { color: var(--mal); }
+.flecha { flex: none; width: 44px; height: 44px; background: none; border: 1px solid var(--borde); border-radius: 6px; color: inherit; font: inherit; cursor: pointer; }
+.flecha:disabled { opacity: .35; cursor: default; }
+
+/* Preguntas */
+.privacidad { margin: .75rem 0; font-weight: 700; }
+.quien { margin: 1rem 0 .5rem; overflow-wrap: anywhere; }
+.consulta { margin-top: 1.5rem; border-top: 1px solid var(--borde); }
+.enunciado { font-weight: 700; font-size: 1.15rem; }
+.opciones { display: grid; gap: .5rem; }
+.opcion { min-height: 48px; padding: .5rem .9rem; background: var(--ficha); border: 2px solid var(--borde); border-radius: 8px; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.opcion:disabled { cursor: default; }
+.opcion.bien { border-color: var(--bien); font-weight: 700; }
+.opcion.mal { border-color: var(--mal); }
+.abierta textarea { width: 100%; padding: .6rem .8rem; border: 2px solid var(--borde); border-radius: 8px; background: #fff; color: inherit; font: inherit; resize: vertical; }
+.abierta p { margin: .25rem 0 .75rem; }
+.escrita { padding: .8rem 1rem; background: #fff; border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.resultado:focus { outline: none; }
+
+/* Por equipos: pensado para proyectar */
+.nombres { display: grid; gap: .6rem; max-width: 26rem; margin: 1rem 0; }
+.nombres input { width: 100%; min-height: 48px; padding: .4rem .8rem; border: 2px solid var(--borde); border-radius: 8px; background: #fff; color: inherit; font: inherit; }
+.acciones { display: flex; flex-wrap: wrap; gap: .6rem; }
+.boton.claro { background: none; color: var(--tinta); box-shadow: inset 0 0 0 2px var(--tinta); }
+.boton.claro:hover { background: #fff; }
+.pista:focus { outline: none; }
+.pista { margin: .5rem 0 1rem; font-size: clamp(1.7rem, 5.5vw, 3rem); line-height: 1.15; font-weight: 700; text-wrap: balance; }
+.respuesta { margin: 0 0 1.25rem; padding: 1rem 1.25rem; background: #fff; border-radius: 8px; }
+.respuesta h3 { margin: 0; font-size: clamp(1.4rem, 4vw, 2.1rem); line-height: 1.15; }
+.respuesta blockquote { margin: .4rem 0 0; font-size: 1.1rem; }
+.marcador { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: .6rem; margin: 1.25rem 0; padding: 0; list-style: none; }
+.marcador li { padding: .6rem .9rem; background: #fff; border: 2px solid var(--borde); border-radius: 8px; overflow-wrap: anywhere; }
+.marcador li.gana { border-color: var(--oro); background: #fff8e2; }
+.marcador b { display: block; font-size: 2rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 560px) {
+  :root { font-size: 100%; }
+  .cara { gap: .35rem; padding: .35rem .5rem; }
+  .simbolos .nombre { font-size: .95rem; }
+  .simbolos .cita { padding-inline: .5rem; font-size: .85rem; }
+  .significados .cara { padding-left: .85rem; }
+  .cita { padding-inline: .6rem; }
+  .icono { font-size: 1.1rem; }
+}

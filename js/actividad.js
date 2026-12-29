@@ -1,0 +1,29 @@
+// Carga los datos de la semana indicada en ?s= y arranca el tipo de actividad.
+(() => {
+  const raiz = document.getElementById("actividad");
+  const TIPOS = {
+    conectar: window.actividadConectar,
+    equipos: window.actividadEquipos,
+    ordenar: window.actividadOrdenar,
+    preguntas: window.actividadPreguntas
+  };
+  const semana = new URLSearchParams(location.search).get("s") || "";
+
+  function error() {
+    const p = document.createElement("p");
+    p.textContent = "No encontramos esta actividad. Vuelve a la lista y elige otra semana.";
+    raiz.append(p);
+  }
+
+  if (!/^[a-z0-9-]+$/i.test(semana)) return error();
+  const script = document.createElement("script");
+  script.src = `semanas/${semana}.js`;
+  script.onerror = error;
+  script.onload = () => {
+    const datos = window.ACTIVIDAD;
+    if (!datos || !TIPOS[datos.tipo]) return error();
+    document.title = datos.titulo;
+    TIPOS[datos.tipo](raiz, datos);
+  };
+  document.head.append(script);
+})();
