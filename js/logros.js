@@ -1,6 +1,7 @@
-// Calcula racha, insignias y estadísticas a partir de la historia de una persona.
+// Calcula racha, insignias y estadísticas de una persona.
+// estudio: { día de la lección: fecha real en que lo marcó }. La racha usa las fechas reales.
 // historia: [{ semana, numero, fecha, correcta }]. "numero" es 0 en los juegos completados.
-window.calcularLogros = (historia, trimestre, ahora = new Date()) => {
+window.calcularLogros = (historia, estudio, trimestre, ahora = new Date()) => {
   const mas = (f, dias) => new Date(f.getFullYear(), f.getMonth(), f.getDate() + dias);
   const dia = (ms) => new Date(ms).toDateString();
 
@@ -25,12 +26,13 @@ window.calcularLogros = (historia, trimestre, ahora = new Date()) => {
     };
   });
 
-  let racha = 0, mejor = 0;
-  semanas.filter((s) => s.posibles && !s.futura).forEach((s) => {
-    if (s.constante) racha++;
-    else if (!s.actual) racha = 0;
-    mejor = Math.max(mejor, racha);
-  });
+  const reales = [...new Set(Object.values(estudio))];
+  const { actual: racha, mejor } = window.Estudio.racha(reales, ahora);
+  // Días reales de estudio en cada semana, de sábado a viernes.
+  const marcados = (s) => reales.filter((d) => {
+    const f = new Date(d + "T00:00:00");
+    return f >= s.inicio && f < s.fin;
+  }).length;
 
   const cuantas = (prueba) => semanas.filter(prueba).length;
   const conNota = historia.filter((h) => h.correcta === "Sí" || h.correcta === "No");
@@ -40,14 +42,15 @@ window.calcularLogros = (historia, trimestre, ahora = new Date()) => {
     juegos: historia.filter((h) => !h.numero).length,
     respuestas: historia.filter((h) => h.numero).length,
     aciertos: conNota.length ? Math.round(100 * conNota.filter((h) => h.correcta === "Sí").length / conNota.length) : null,
-    diasEstudio: new Set(historia.map((h) => dia(h.fecha))).size,
+    diasEstudio: reales.length,
+    partes: Object.keys(estudio).length,
     insignias: [
       { material: "barro", nombre: "Primer paso", como: "Haz tu primera actividad.", veces: historia.length ? 1 : 0 },
-      { material: "hierro", nombre: "Buen comienzo", como: "Empieza la lección entre el sábado y el lunes.", veces: cuantas((s) => s.temprana) },
-      { material: "bronce", nombre: "Paso a paso", como: "Estudia en 3 días distintos de la misma semana.", veces: cuantas((s) => s.dias.size >= 3) },
+      { material: "hierro", nombre: "Buen comienzo", como: "Haz una actividad entre el sábado y el lunes.", veces: cuantas((s) => s.temprana) },
+      { material: "bronce", nombre: "Paso a paso", como: "Estudia en 4 días distintos de la misma semana.", veces: cuantas((s) => marcados(s) >= 4) },
       { material: "plata", nombre: "Semana completa", como: "Termina todo antes del sábado, repartido en 2 días o más.", veces: cuantas((s) => s.completa && s.constante) },
-      { material: "oro", nombre: "Racha de 3", como: "Mantén tu racha 3 semanas seguidas.", veces: mejor >= 3 ? 1 : 0 },
-      { material: "piedra", nombre: "Racha de 10", como: "Mantén tu racha 10 semanas seguidas. Es la piedra que llenó toda la tierra.", veces: mejor >= 10 ? 1 : 0 }
+      { material: "oro", nombre: "Racha de 7", como: "Estudia 7 días seguidos.", veces: mejor >= 7 ? 1 : 0 },
+      { material: "piedra", nombre: "Racha de 30", como: "Estudia 30 días seguidos. Es la piedra que llenó toda la tierra.", veces: mejor >= 30 ? 1 : 0 }
     ]
   };
 };

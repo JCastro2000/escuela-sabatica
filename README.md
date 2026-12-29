@@ -32,14 +32,17 @@ Conviene poner como máximo siete pares por parte para que quepan en un celular.
 `perfil.html` muestra a cada persona sus datos, calculados en `js/logros.js` con las fechas de la
 planilla. Cada semana va desde el sábado en que empieza la lección hasta el viernes antes de la clase.
 
-- La racha cuenta semanas seguidas con actividades en 2 días distintos o más. La semana en curso no
-  la corta, y las semanas sin actividades no cuentan.
+- Cada uno marca, en la portada o en su perfil, el día de la lección que estudió. Es aparte de las
+  actividades. La hoja «Estudio» guarda ese día y la fecha real en que lo marcó: la lección del
+  jueves se puede estudiar el viernes.
+- La racha son los días reales seguidos. Varias partes marcadas el mismo día cuentan como uno. Si hoy
+  aún no se marca nada, la racha de ayer sigue en pie.
 - En `semanas/indice.js`, marca los juegos grupales con `enClase: true`, y en las preguntas indica
   `semana` y `preguntas` (cuántas son). Si no, la semana no se podrá completar.
 
 ## Publicar cambios en el código
 
-Si cambias algo de `js/` o `css/`, sube el número de `?v=4` en `index.html`, `actividad.html` y `perfil.html` para
+Si cambias algo de `js/` o `css/`, sube el número de `?v=5` en `index.html`, `actividad.html` y `perfil.html` para
 que los teléfonos no usen la versión anterior.
 
 ## Conectar la planilla de respuestas

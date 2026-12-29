@@ -2,7 +2,14 @@ window.Ingreso.exigir(document.getElementById("ingreso"), (sesion) => {
   document.getElementById("ingreso").hidden = true;
   const portada = document.getElementById("portada");
   portada.hidden = false;
-  if (sesion) portada.prepend(window.Ingreso.saludo(sesion));
+  if (sesion) {
+    const panel = window.Estudio.panel(sesion);
+    document.getElementById("fechas").after(panel);
+    portada.prepend(window.Ingreso.saludo(sesion));
+    window.Ingreso.al.enviar = panel.pintar;
+    window.Ingreso.al.vencer = () => location.reload();
+    window.Ingreso.sincronizar(sesion).then((llego) => llego && panel.pintar());
+  }
   const t = window.TRIMESTRE;
   document.getElementById("trimestre").textContent = t.titulo;
   document.getElementById("fechas").textContent = `Actividades para la clase. ${t.fechas}.`;

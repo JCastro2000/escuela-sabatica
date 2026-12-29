@@ -177,8 +177,82 @@ window.Ingreso = (() => {
       if (actual && actual.token !== sesion.token) enviar();
     }
   }
-  window.addEventListener("online", enviar);
-  enviar();
+
+  // Estudio que marca cada uno: { día de la lección: fecha real }.
+  // "pendientes" son los cambios que la planilla aún no confirma (null: desmarcado).
+  const claveEstudio = (persona) => `es.estudio:${persona}`;
+  const datosEstudio = (persona) => ({ dias: {}, pendientes: {}, ...cargar(claveEstudio(persona), {}) });
+  const estudio = (persona) => {
+    const { dias, pendientes } = datosEstudio(persona);
+    return Object.fromEntries(Object.entries({ ...dias, ...pendientes }).filter(([, real]) => real));
+  };
+  let enviandoEstudio = false;
+  let cambiosEstudio = 0;
+  const estudioPendiente = (persona) =>
+    Object.keys(datosEstudio(persona).pendientes).length ? (enviandoEstudio ? "enviando" : "guardado") : "";
+
+  function marcarEstudio(dia, real) {
+    const sesion = leerSesion();
+    if (!sesion) return al.vencer();
+    const d = datosEstudio(sesion.persona);
+    d.pendientes[dia] = real;
+    guardar(claveEstudio(sesion.persona), d);
+    enviarEstudio();
+  }
+
+  async function enviarEstudio() {
+    const sesion = leerSesion();
+    if (enviandoEstudio || !url() || !sesion) return;
+    enviandoEstudio = true;
+    const { persona, token } = sesion;
+    try {
+      let par;
+      while (leerSesion()?.token === token && (par = Object.entries(datosEstudio(persona).pendientes)[0])) {
+        const [dia, real] = par;
+        const res = await pedir({ accion: "estudiar", token, dia, real, marcado: !!real });
+        if (res.error === "sesion") { vencer(sesion); break; }
+        if (res.ok !== true && res.error !== "datos") break;
+        if (leerSesion()?.token !== token) break;
+        cambiosEstudio++;
+        const d = datosEstudio(persona);
+        if (res.ok && real) d.dias[dia] = real;
+        else if (res.ok) delete d.dias[dia];
+        if (d.pendientes[dia] === real || !res.ok) delete d.pendientes[dia]; // si cambió mientras tanto, se manda de nuevo
+        guardar(claveEstudio(persona), d);
+      }
+    } catch {
+      // Sin conexión: los cambios quedan pendientes.
+    } finally {
+      enviandoEstudio = false;
+      al.enviar();
+      const actual = leerSesion();
+      if (actual && actual.token !== token) enviarEstudio();
+    }
+  }
+
+  function unirEstudio(persona, filas) {
+    if (!Array.isArray(filas)) return;
+    const dias = Object.fromEntries(filas.map((f) => [f.dia, f.real]));
+    guardar(claveEstudio(persona), { ...datosEstudio(persona), dias });
+  }
+
+  // Trae lo último de la planilla, por si se usó otro teléfono. Devuelve true si llegó.
+  async function sincronizar(sesion) {
+    const antes = cambiosEstudio;
+    try {
+      const res = await pedir({ accion: "avance", token: sesion.token });
+      if (leerSesion()?.token !== sesion.token) return false;
+      if (res.error === "sesion") vencer(sesion);
+      if (!res.ok) return false;
+      unir(sesion.persona, res.avance);
+      if (antes === cambiosEstudio) unirEstudio(sesion.persona, res.estudio);
+      return true;
+    } catch { return false; } // sin conexión: se usa lo guardado aquí
+  }
+
+  const enviarTodo = () => { enviar(); enviarEstudio(); };
+  window.addEventListener("online", enviarTodo);
+  enviarTodo();
 
   function formulario(zona, alEntrar, mensaje = "", primeraVez = !cargar("es.conocido", false), escrito = vencida || cargar("es.nombre", "")) {
     const { crear, boton } = window.Util;
@@ -248,8 +322,9 @@ window.Ingreso = (() => {
         const sesion = abrirSesion(res, recordar.checked);
         guardar("es.conocido", true);
         unir(sesion.persona, res.avance || []);
+        unirEstudio(sesion.persona, res.estudio);
         alEntrar(sesion);
-        enviar();
+        enviarTodo();
         return;
       }
       const errores = {
@@ -262,20 +337,21 @@ window.Ingreso = (() => {
         : errores[res.error] || "No se pudo entrar. Vuelve a intentarlo en un momento.";
       reintentar.hidden = !!res && res.error in errores;
     });
-    zona.replaceChildren(crear("p", "privacidad", "Usa una contraseña simple que no uses en otros sitios. El profesor verá tu nombre y tus respuestas, no tu contraseña."),
+    zona.replaceChildren(crear("p", "privacidad", "Usa una contraseña simple que no uses en otros sitios. El profesor verá tu nombre, tus respuestas y los días de estudio que marques, no tu contraseña."),
       elegir, form);
   }
 
   function salir() {
     const actual = leerSesion();
     if (!actual) return location.reload();
-    const pendientes = cargar("es.cola", []).filter((r) => personaDe(r) === actual.persona).length;
-    if (pendientes && !window.confirm(`Tienes ${pendientes === 1 ? "1 respuesta" : `${pendientes} respuestas`} sin enviar. Si sales ahora, se borran de este teléfono y el profesor no las verá. ¿Salir de todos modos?`)) return;
+    const pendientes = cargar("es.cola", []).filter((r) => personaDe(r) === actual.persona).length +
+      Object.keys(datosEstudio(actual.persona).pendientes).length;
+    if (pendientes && !window.confirm(`Tienes ${pendientes === 1 ? "1 dato" : `${pendientes} datos`} sin enviar. Si sales ahora, se borran de este teléfono y no quedarán en tu perfil. ¿Salir de todos modos?`)) return;
     borrarSesion();
     vencida = "";
     guardar("es.cola", cargar("es.cola", []).filter((r) => personaDe(r) !== actual.persona));
     const borrar = new Set();
-    const esSuya = (k) => k === claveHistoria(actual.persona) ||
+    const esSuya = (k) => k === claveHistoria(actual.persona) || k === claveEstudio(actual.persona) ||
       (k.startsWith("es.avance:") && normalizar(k.slice(k.indexOf(":", 10) + 1)) === actual.persona);
     try { Object.keys(localStorage).filter(esSuya).forEach((k) => borrar.add(k)); } catch { /* sin acceso */ }
     [...memoria.keys()].filter(esSuya).forEach((k) => borrar.add(k));
@@ -321,5 +397,6 @@ window.Ingreso = (() => {
   }
 
   return { url, cargar, guardar, memoria, claveAvance, nuevoId, leerSesion, pedir, vencer, unir, enviar, al,
-    formulario, salir, exigir, saludo, historia, registrar, completar, vencida: () => vencida };
+    formulario, salir, exigir, saludo, historia, registrar, completar,
+    estudio, estudioPendiente, marcarEstudio, sincronizar, vencida: () => vencida };
 })();
