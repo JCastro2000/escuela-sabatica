@@ -21,7 +21,7 @@ window.Util = (() => {
     return a;
   };
   const lector = document.getElementById("lector");
-  lector.addEventListener("click", (e) => { if (e.target === lector) lector.close(); });
+  lector?.addEventListener("click", (e) => { if (e.target === lector) lector.close(); });
   const leer = (pasaje) => {
     document.getElementById("lector-cita").textContent = pasaje.cita;
     document.getElementById("lector-texto").textContent = pasaje.texto;

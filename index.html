@@ -5,16 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Actividades de Escuela Sabática</title>
 <meta name="description" content="Actividades interactivas para la clase de Escuela Sabática, una por semana.">
-<link rel="stylesheet" href="css/estilo.css">
+<link rel="stylesheet" href="css/estilo.css?v=3">
 </head>
 <body>
 <div class="metales" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-<main class="hoja">
+<main class="hoja" id="ingreso"><noscript><p>Esta página necesita JavaScript.</p></noscript></main>
+<main class="hoja" id="portada" hidden>
   <h1 id="trimestre"></h1>
   <p class="bajada" id="fechas"></p>
   <ol class="semanas" id="semanas"></ol>
 </main>
-<script src="semanas/indice.js"></script>
-<script src="js/inicio.js"></script>
+<script src="js/comun.js?v=3"></script>
+<script src="js/config.js?v=3"></script>
+<script src="js/ingreso.js?v=3"></script>
+<script src="semanas/indice.js?v=3"></script>
+<script src="js/inicio.js?v=3"></script>
 </body>
 </html>

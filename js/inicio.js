@@ -1,4 +1,8 @@
-(() => {
+window.Ingreso.exigir(document.getElementById("ingreso"), (sesion) => {
+  document.getElementById("ingreso").hidden = true;
+  const portada = document.getElementById("portada");
+  portada.hidden = false;
+  if (sesion) portada.prepend(window.Ingreso.saludo(sesion));
   const t = window.TRIMESTRE;
   document.getElementById("trimestre").textContent = t.titulo;
   document.getElementById("fechas").textContent = `Actividades para la clase. ${t.fechas}.`;
@@ -47,4 +51,4 @@
     li.append(fila);
     document.getElementById("semanas").append(li);
   });
-})();
+});

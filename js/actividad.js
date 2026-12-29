@@ -23,7 +23,9 @@
     const datos = window.ACTIVIDAD;
     if (!datos || !TIPOS[datos.tipo]) return error();
     document.title = datos.titulo;
-    TIPOS[datos.tipo](raiz, datos);
+    const zona = document.createElement("div");
+    raiz.append(zona);
+    window.Ingreso.exigir(zona, () => TIPOS[datos.tipo](zona, datos));
   };
   document.head.append(script);
 })();

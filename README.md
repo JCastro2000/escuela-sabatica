@@ -27,6 +27,11 @@ Conviene poner como máximo siete pares por parte para que quepan en un celular.
   que identifica las respuestas, y empieza cada semana con las preguntas en el orden definitivo:
   la planilla las distingue por su número.
 
+## Publicar cambios en el código
+
+Si cambias algo de `js/` o `css/`, sube el número de `?v=3` en `index.html` y `actividad.html` para
+que los teléfonos no usen la versión anterior.
+
 ## Conectar la planilla de respuestas
 
 1. Crea una planilla nueva en Google Sheets. No la compartas: tiene nombres y respuestas.
@@ -44,6 +49,8 @@ Nueva versión** para conservar la misma URL.
 
 ### Nombres y contraseñas
 
+- Con planilla conectada, el ingreso es la primera pantalla del sitio y de todas las actividades
+  (`js/ingreso.js`).
 - No se guardan contraseñas: en `Personas` hay una sal y una huella de cada una, y la huella de las
   sesiones abiertas. No edites esas columnas.
 - Los nombres se comparan sin mayúsculas ni tildes: "María" y "maria" son la misma persona.

@@ -110,6 +110,8 @@ blockquote { margin: 0 0 1.25rem; font-size: 1.15rem; }
 .flecha:disabled { opacity: .35; cursor: default; }
 
 /* Preguntas */
+.saludo { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; overflow-wrap: anywhere; }
+[hidden] { display: none !important; }
 .privacidad { margin: .75rem 0; font-weight: 700; }
 .quien { margin: 1rem 0 .5rem; overflow-wrap: anywhere; }
 .consulta { margin-top: 1.5rem; border-top: 1px solid var(--borde); }
