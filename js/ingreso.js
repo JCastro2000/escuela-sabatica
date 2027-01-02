@@ -16,7 +16,8 @@ window.Ingreso = (() => {
     } catch { memoria.set(clave, texto); }
   };
 
-  const url = () => window.CONFIG?.urlRespuestas || "";
+  const prueba = () => window.CONFIG?.prueba;
+  const url = () => (prueba() ? "" : window.CONFIG?.urlRespuestas || "");
   const nuevoId = () => crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
   // Igual que en apps-script/Codigo.gs: minúsculas, sin tildes y con espacios simples.
   const normalizar = (nombre) => String(nombre).normalize("NFKC").replace(/\s+/g, " ").replace(/[\p{Cc}\p{Cf}]/gu, "")
@@ -113,6 +114,12 @@ window.Ingreso = (() => {
     }
     return true;
   }
+
+  // Progreso de un juego sin ingreso: queda solo en este dispositivo.
+  const progreso = (actividad) => ({
+    leer: () => cargar(`es.juego:${actividad}`, {}),
+    guardar: (estado) => guardar(`es.juego:${actividad}`, estado)
+  });
 
   // Une lo que hay en la planilla con lo del dispositivo. La primera respuesta manda,
   // y la que ya está en la planilla es la primera. Devuelve true si cambió algo.
@@ -370,7 +377,7 @@ window.Ingreso = (() => {
   // Primera pantalla del sitio: sin sesión no se muestra el contenido.
   // Si no hay planilla conectada, se pasa directo.
   function exigir(zona, seguir) {
-    const sesion = leerSesion();
+    const sesion = prueba() ? null : leerSesion();
     if (!url() || sesion) return seguir(sesion);
     const { crear } = window.Util;
     const caja = crear("div");
@@ -396,7 +403,7 @@ window.Ingreso = (() => {
     return barra;
   }
 
-  return { url, cargar, guardar, memoria, claveAvance, nuevoId, leerSesion, pedir, vencer, unir, enviar, al,
+  return { url, prueba, progreso, cargar, guardar, memoria, claveAvance, nuevoId, leerSesion, pedir, vencer, unir, enviar, al,
     formulario, salir, exigir, saludo, historia, registrar, completar,
     estudio, estudioPendiente, marcarEstudio, sincronizar, vencida: () => vencida };
 })();

@@ -40,9 +40,17 @@ planilla. Cada semana va desde el sábado en que empieza la lección hasta el vi
 - En `semanas/indice.js`, marca los juegos grupales con `enClase: true`, y en las preguntas indica
   `semana` y `preguntas` (cuántas son). Si no, la semana no se podrá completar.
 
+## Versión de prueba
+
+Con la línea `prueba: [...]` en `js/config.js`, el sitio muestra solo esas actividades, sin ingreso,
+perfil ni envío a la planilla. El progreso queda en el navegador de cada teléfono.
+
+Para volver al sitio completo: primero publica `apps-script/Codigo.gs` como nueva versión en Apps
+Script (sin eso, el registro de estudio no se guarda) y después borra esa línea y sube el `?v=`.
+
 ## Publicar cambios en el código
 
-Si cambias algo de `js/` o `css/`, sube el número de `?v=5` en `index.html`, `actividad.html` y `perfil.html` para
+Si cambias algo de `js/` o `css/`, sube el número de `?v=6` en `index.html`, `actividad.html` y `perfil.html` para
 que los teléfonos no usen la versión anterior.
 
 ## Conectar la planilla de respuestas

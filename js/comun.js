@@ -20,6 +20,9 @@ window.Util = (() => {
     }
     return a;
   };
+  // ¿"orden" tiene los números de 0 a total - 1, sin repetir? Sirve para revisar lo guardado.
+  const esOrden = (orden, total) => Array.isArray(orden) && orden.length === total &&
+    [...Array(total).keys()].every((i) => orden.includes(i));
   const lector = document.getElementById("lector");
   lector?.addEventListener("click", (e) => { if (e.target === lector) lector.close(); });
   const leer = (pasaje) => {
@@ -27,5 +30,5 @@ window.Util = (() => {
     document.getElementById("lector-texto").textContent = pasaje.texto;
     lector.showModal();
   };
-  return { crear, boton, mezclar, leer };
+  return { crear, boton, mezclar, esOrden, leer };
 })();

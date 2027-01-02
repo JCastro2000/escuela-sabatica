@@ -12,12 +12,17 @@ window.Ingreso.exigir(document.getElementById("ingreso"), (sesion) => {
   }
   const t = window.TRIMESTRE;
   document.getElementById("trimestre").textContent = t.titulo;
-  document.getElementById("fechas").textContent = `Actividades para la clase. ${t.fechas}.`;
+  const prueba = window.Ingreso.prueba();
+  document.getElementById("fechas").textContent = prueba
+    ? "Tu progreso queda guardado en este teléfono, así que puedes salir y volver cuando quieras."
+    : `Actividades para la clase. ${t.fechas}.`;
 
   const formato = new Intl.DateTimeFormat("es", { day: "numeric", month: "short" });
   const ahora = new Date();
 
   t.semanas.forEach((s, i) => {
+    const lista = (s.actividades || []).filter((act) => !prueba || prueba.includes(act.archivo));
+    if (prueba && !lista.length) return;
     const inicio = new Date(s.inicio + "T00:00:00");
     const fin = new Date(inicio.getFullYear(), inicio.getMonth(), inicio.getDate() + 7); // el sábado de la clase
     // De domingo a sábado, para que el día de la clase todavía cuente.
@@ -26,7 +31,6 @@ window.Ingreso.exigir(document.getElementById("ingreso"), (sesion) => {
 
     const li = document.createElement("li");
     const fila = document.createElement("div");
-    const lista = s.actividades || [];
     fila.className = "semana" + (lista.length ? " lista" : "");
 
     const numero = document.createElement("span");
@@ -47,6 +51,14 @@ window.Ingreso.exigir(document.getElementById("ingreso"), (sesion) => {
         const a = document.createElement("a");
         a.href = `actividad.html?s=${encodeURIComponent(act.archivo)}`;
         a.textContent = act.nombre;
+        if (!sesion) {
+          const estado = window.Ingreso.progreso(act.archivo).leer();
+          if (estado.completada) {
+            a.setAttribute("aria-label", `${act.nombre}, completada`);
+            a.textContent += " ✓";
+          }
+          else if (estado.empezada) a.textContent += " (sin terminar)";
+        }
         enlaces.append(a);
       });
       cuerpo.append(enlaces);
@@ -59,3 +71,5 @@ window.Ingreso.exigir(document.getElementById("ingreso"), (sesion) => {
     document.getElementById("semanas").append(li);
   });
 });
+// Al volver con "atrás", el navegador puede mostrar la portada sin el progreso nuevo.
+window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });

@@ -2,14 +2,15 @@
 window.actividadConectar = (raiz, datos) => {
   const SVG = "http://www.w3.org/2000/svg";
 
-  const { crear, boton, mezclar, leer } = window.Util;
+  const { crear, boton, mezclar, esOrden, leer } = window.Util;
 
   raiz.append(crear("p", "leccion", datos.leccion), crear("h1", "", datos.titulo));
   const zona = crear("div");
   raiz.append(zona);
   let observador;
+  const progreso = datos.progreso || { leer: () => ({}), guardar() {} };
 
-  function mostrarParte(indice) {
+  function mostrarParte(indice, previo) {
     observador?.disconnect();
     const parte = datos.partes[indice];
     const total = parte.pares.length;
@@ -58,7 +59,8 @@ window.actividadConectar = (raiz, datos) => {
       izquierda.append(caja);
     });
     let orden;
-    do { orden = mezclar(parte.pares.keys()); } while (total > 1 && orden.every((v, i) => v === i));
+    if (previo) orden = previo.orden;
+    else do { orden = mezclar(parte.pares.keys()); } while (total > 1 && orden.every((v, i) => v === i));
     orden.forEach((id) => {
       const caja = ficha("significado", id);
       caja.querySelector(".cara").append(crear("span", "nombre", parte.pares[id].significado));
@@ -127,6 +129,11 @@ window.actividadConectar = (raiz, datos) => {
       const faltan = total - uniones.size;
       aviso.textContent = faltan ? `Faltan ${faltan} por unir.`.replace("Faltan 1 ", "Falta 1 ")
         : "Ya están todos unidos. Comprueba tus respuestas.";
+      anotar();
+    }
+    function anotar(terminada = false) {
+      progreso.guardar({ empezada: true, completada: terminada || !!progreso.leer().completada, terminada,
+        parte: indice, orden, uniones: [...uniones], correctos: [...correctos] });
     }
     function tocar(lado, id) {
       if (ignorarClic || fija(lado, id)) return;
@@ -188,10 +195,14 @@ window.actividadConectar = (raiz, datos) => {
         else errados.add(s);
       });
       pintar();
+      anotar(!errados.size && indice === datos.partes.length - 1);
       if (errados.size) {
         aviso.textContent = `${correctos.size} de ${total} correctas. Lee otra vez los versículos marcados con ✗ y cambia esas uniones.`;
         return;
       }
+      ganar();
+    }
+    function ganar() {
       aviso.textContent = `¡Muy bien! Las ${total} son correctas.`;
       const ultima = indice === datos.partes.length - 1;
       if (ultima) datos.alCompletar?.();
@@ -201,11 +212,14 @@ window.actividadConectar = (raiz, datos) => {
       seguir.focus({ preventScroll: true });
     }
 
+    previo?.uniones.forEach(([s, m]) => uniones.set(s, m));
+    previo?.correctos.forEach((s) => correctos.add(s));
+    if (correctos.size === total) ganar();
     observador = new ResizeObserver(pintar);
     observador.observe(tablero);
     document.fonts?.ready.then(pintar);
     pintar();
-    if (indice) { titulo.focus({ preventScroll: true }); titulo.scrollIntoView({ block: "start" }); }
+    if (indice && !previo) { titulo.focus({ preventScroll: true }); titulo.scrollIntoView({ block: "start" }); }
   }
 
   function mostrarRepaso() {
@@ -237,5 +251,10 @@ window.actividadConectar = (raiz, datos) => {
     window.scrollTo(0, 0);
   }
 
-  mostrarParte(0);
+  // Retoma lo guardado, salvo que la actividad haya cambiado desde entonces.
+  const previo = progreso.leer();
+  const pares = datos.partes[previo.parte]?.pares;
+  if (previo.terminada) mostrarRepaso();
+  else if (pares && esOrden(previo.orden, pares.length)) mostrarParte(previo.parte, previo);
+  else mostrarParte(0);
 };

@@ -1,3 +1,4 @@
+if (window.Ingreso.prueba()) location.replace("index.html"); // en la versión de prueba no hay perfil
 // Página "Mi perfil": racha, avance de la semana, insignias y estadísticas de quien entró.
 (() => {
   const { crear } = window.Util;

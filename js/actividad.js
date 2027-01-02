@@ -15,7 +15,8 @@
     raiz.append(p);
   }
 
-  if (!/^[a-z0-9-]+$/i.test(semana)) return error();
+  const prueba = window.Ingreso.prueba();
+  if (!/^[a-z0-9-]+$/i.test(semana) || (prueba && !prueba.includes(semana))) return error();
   const script = document.createElement("script");
   script.src = `semanas/${semana}.js`;
   script.onerror = error;
@@ -35,7 +36,10 @@
       p.append("Actividad anotada en tu perfil. ", a);
       raiz.append(p);
     };
-    window.Ingreso.exigir(zona, () => TIPOS[datos.tipo](zona, datos));
+    window.Ingreso.exigir(zona, (sesion) => {
+      if (!sesion) datos.progreso = window.Ingreso.progreso(semana);
+      TIPOS[datos.tipo](zona, datos);
+    });
   };
   document.head.append(script);
 })();

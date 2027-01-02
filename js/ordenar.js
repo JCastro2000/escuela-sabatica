@@ -1,14 +1,17 @@
 // Actividad "ordenar": poner las frases en el orden del pasaje.
 window.actividadOrdenar = (raiz, datos) => {
-  const { crear, boton, mezclar, leer } = window.Util;
+  const { crear, boton, mezclar, esOrden, leer } = window.Util;
   raiz.append(crear("p", "leccion", datos.leccion), crear("h1", "", datos.titulo));
   const zona = crear("div");
   raiz.append(zona);
 
-  function iniciar() {
+  const progreso = datos.progreso || { leer: () => ({}), guardar() {} };
+
+  function iniciar(previo) {
     const total = datos.elementos.length;
     let terminado = false, arrastre = null, orden;
-    do { orden = mezclar(datos.elementos.keys()); } while (total > 1 && orden.every((v, i) => v === i));
+    if (previo) orden = previo.orden;
+    else do { orden = mezclar(datos.elementos.keys()); } while (total > 1 && orden.every((v, i) => v === i));
 
     const lista = crear("ol", "orden");
     const aviso = crear("p", "aviso");
@@ -32,7 +35,12 @@ window.actividadOrdenar = (raiz, datos) => {
     });
     zona.replaceChildren(crear("p", "bajada", datos.instrucciones), lista, aviso, acciones);
     numerar();
+    if (previo?.terminada) revisar();
 
+    function anotar(terminada = false) {
+      progreso.guardar({ empezada: true, completada: terminada || !!progreso.leer().completada, terminada,
+        orden: [...lista.children].map((li) => Number(li.dataset.id)) });
+    }
     function numerar() {
       [...lista.children].forEach((li, i) => {
         li.querySelector(".puesto").textContent = i + 1;
@@ -54,6 +62,7 @@ window.actividadOrdenar = (raiz, datos) => {
       if (paso < 0) otra.before(li); else otra.after(li);
       limpiar();
       numerar();
+      anotar();
       if (!origen.disabled) origen.focus();
     }
     function empezar(e, li) {
@@ -79,6 +88,7 @@ window.actividadOrdenar = (raiz, datos) => {
         lista.insertBefore(li, siguiente);
         limpiar();
         numerar();
+        anotar();
       }
     }
     function soltar(e) {
@@ -98,6 +108,7 @@ window.actividadOrdenar = (raiz, datos) => {
         li.classList.toggle("mal", !ok);
         li.querySelector(".marca").textContent = ok ? "✓" : "✗";
       });
+      anotar(bien === total);
       if (bien < total) {
         aviso.textContent = `${bien} de ${total} en su lugar. Lee otra vez el pasaje y mueve las marcadas con ✗.`;
         return;
@@ -108,9 +119,10 @@ window.actividadOrdenar = (raiz, datos) => {
       aviso.textContent = "¡Muy bien! Ese es el orden del texto.";
       const preguntas = crear("ol", "preguntas");
       (datos.preguntas || []).forEach((p) => preguntas.append(crear("li", "", p)));
-      comprobar.replaceWith(boton("Jugar otra vez", iniciar));
+      comprobar.replaceWith(boton("Jugar otra vez", () => iniciar()));
       if (preguntas.children.length) acciones.before(crear("h2", "", "Para conversar"), preguntas);
     }
   }
-  iniciar();
+  const guardado = progreso.leer();
+  iniciar(esOrden(guardado.orden, datos.elementos.length) ? guardado : undefined);
 };
