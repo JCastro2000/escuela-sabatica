@@ -19,5 +19,6 @@ window.ACTIVIDAD = {
   preguntas: [
     "¿Cuál de estas cosas ya estaba ocurriendo en tiempos de Pablo?",
     "¿Cómo termina la lista? ¿Qué nos dice eso sobre quién tiene la última palabra?"
-  ]
+  ],
+  invitacion: "Abre tu lección en el miércoles 30 de diciembre, «La opinión de Pablo acerca de la profecía». Ahí verás por qué estos acontecimientos siguen un orden en la historia, desde los días de Pablo hasta la segunda venida. Y en la lección 2, el martes 5 de enero, los comentarios relacionan al «hombre de pecado» con el cuerno pequeño de Daniel 7."
 };

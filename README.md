@@ -19,6 +19,7 @@ Conviene poner como máximo siete pares por parte para que quepan en un celular.
 
 - `conectar`: unir símbolos con significados. Ejemplo: `semanas/2027-t1-01.js`.
 - `ordenar`: poner frases en orden. Ejemplo: `semanas/2027-t1-01-orden.js`.
+  Con `invitacion` aparece al final un mensaje para ir al día de la lección que trata el tema.
 - `equipos`: pistas para proyectar, con marcador. Ejemplo: `semanas/2027-t1-01-equipos.js`.
 - `preguntas`: preguntas para responder en la semana, de alternativas o abiertas. Sin planilla
   conectada, cada persona escribe su nombre o apodo y las respuestas quedan solo en su dispositivo.
@@ -50,7 +51,7 @@ Script (sin eso, el registro de estudio no se guarda) y después borra esa líne
 
 ## Publicar cambios en el código
 
-Si cambias algo de `js/` o `css/`, sube el número de `?v=6` en `index.html`, `actividad.html` y `perfil.html` para
+Si cambias algo de `js/` o `css/`, sube el número de `?v=7` en `index.html`, `actividad.html` y `perfil.html` para
 que los teléfonos no usen la versión anterior.
 
 ## Conectar la planilla de respuestas

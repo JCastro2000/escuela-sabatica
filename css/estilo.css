@@ -93,6 +93,8 @@ blockquote { margin: 0 0 1.25rem; font-size: 1.15rem; }
 .repaso dd p { margin: 0; color: var(--suave); }
 .preguntas { padding-left: 1.3rem; }
 .preguntas li { margin-bottom: .5rem; }
+.invitacion { margin: 1.25rem 0; padding: 1rem 1.25rem; background: #fff; border-radius: 8px; }
+.invitacion h2, .invitacion p { margin: 0; }
 .fuente { color: var(--suave); font-size: .9rem; }
 
 /* Ordenar */

@@ -121,6 +121,11 @@ window.actividadOrdenar = (raiz, datos) => {
       (datos.preguntas || []).forEach((p) => preguntas.append(crear("li", "", p)));
       comprobar.replaceWith(boton("Jugar otra vez", () => iniciar()));
       if (preguntas.children.length) acciones.before(crear("h2", "", "Para conversar"), preguntas);
+      if (datos.invitacion) {
+        const caja = crear("div", "invitacion");
+        caja.append(crear("h2", "", "¿Quieres entenderlo mejor?"), crear("p", "", datos.invitacion));
+        acciones.before(caja);
+      }
     }
   }
   const guardado = progreso.leer();

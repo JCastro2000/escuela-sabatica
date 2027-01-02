@@ -1,6 +1,7 @@
 // Carga los datos de la semana indicada en ?s= y arranca el tipo de actividad.
 (() => {
   const raiz = document.getElementById("actividad");
+  const propio = document.currentScript.src;
   const TIPOS = {
     conectar: window.actividadConectar,
     equipos: window.actividadEquipos,
@@ -18,7 +19,7 @@
   const prueba = window.Ingreso.prueba();
   if (!/^[a-z0-9-]+$/i.test(semana) || (prueba && !prueba.includes(semana))) return error();
   const script = document.createElement("script");
-  script.src = `semanas/${semana}.js`;
+  script.src = `semanas/${semana}.js${new URL(propio).search}`; // mismo ?v= que este archivo
   script.onerror = error;
   script.onload = () => {
     const datos = window.ACTIVIDAD;
